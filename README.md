@@ -2,56 +2,60 @@
 
 ![Made with AI](https://raw.githubusercontent.com/ajsem1337/ajsem1337/main/assets/made-with-ai.svg)
 
-A local script that creates 256 × 256 px PNG avatars from initials, for example for printer user profiles, without accounts or external services.
+A local program that creates 256 × 256 px PNG avatars from initials, for
+example for printer user profiles, without accounts or external services. One
+program for Linux and Windows with its own font: the same initials give the
+same image on every computer.
+
+Version 1.0 replaces the Python script, which stays unmaintained on the
+[`legacy-python`](https://github.com/ajsem1337/avatary-canon/tree/legacy-python)
+branch. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
-Requirements: Python 3.11+ and Pillow 13.0+. Run the commands in the repository directory.
-
-Pillow 13 does not support Python 3.9 or 3.10. Upgrade to Python 3.11 or newer
-before updating dependencies; see the
-[Pillow compatibility note](https://pillow.readthedocs.io/en/stable/releasenotes/13.0.0.html#python-3-10).
+Download the archive for your system from
+[GitHub Releases](https://github.com/ajsem1337/avatary-canon/releases) together
+with `SHA256SUMS`, check it and unpack it. Nothing else is needed: no Python,
+libraries or installed fonts.
 
 Linux:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python tworzenie_avatarow.py --user mc
+sha256sum --check --ignore-missing SHA256SUMS
+tar -xzf avatary-canon-*-x86_64-linux.tar.gz
+./avatary-canon-*-x86_64-linux/avatary-canon --user mc
 ```
 
 Windows (PowerShell):
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe .\tworzenie_avatarow.py --user mc
+Get-FileHash .\avatary-canon-*-x86_64-windows.zip   # compare with SHA256SUMS
+Expand-Archive .\avatary-canon-*-x86_64-windows.zip -DestinationPath .
+.\avatary-canon-1.0.0-x86_64-windows\avatary-canon.exe --user mc
 ```
 
-The script prints the path to the generated file:
+The program prints the path to the generated file:
 
 ```text
 avatary/etg_MC.png
 ```
 
-Windows paths use the `\` separator. If Linux reports that `venv` is missing,
-install the package that provides it for your distribution.
+Windows paths use the `\` separator. The Linux binary is statically linked and
+runs on any x86_64 distribution.
 
 ## Usage
 
-The examples below use the interpreter from the Linux `.venv` environment.
-On Windows, replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
-
 ```sh
-.venv/bin/python tworzenie_avatarow.py --user "łż"
-.venv/bin/python tworzenie_avatarow.py --user mc --outdir "gotowe awatary"
-.venv/bin/python tworzenie_avatarow.py --help
+avatary-canon --user "łż"
+avatary-canon --user mc --outdir "gotowe awatary"
+avatary-canon --help
 ```
 
 | Argument | Purpose |
 | --- | --- |
 | `--user` | Required. Text used to generate the initials. |
 | `--outdir` | Output directory, defaulting to `avatary`. Created automatically. |
+| `--font-license` | Shows the license of the embedded font. |
 
 The output directory is relative to the terminal's current directory.
 The filename is `etg_<INICJAŁY>.png`, where `<INICJAŁY>` means the uppercase initials.
@@ -61,41 +65,41 @@ The filename is `etg_<INICJAŁY>.png`, where `<INICJAŁY>` means the uppercase i
 
 - Text is converted to uppercase. Spaces and non-alphanumeric characters are
   removed, and the first two characters are kept. `m-c` produces `MC`; `7` produces `7`.
-- The script does not extract initials from full names: `Jan Kowalski` produces `JA`.
-- Equivalent Unicode representations are normalized before filtering characters.
+- The program does not extract initials from full names: `Jan Kowalski` produces `JA`.
+- Equivalent Unicode representations are normalized (NFC) before filtering
+  characters, so `ż` typed as `z` plus a combining dot gives `Ż`.
 - The background color comes from a SHA-256 hash of the initials. The same initials
   produce the same background.
 - Text is black or white, whichever gives greater
   [contrast against the background](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum).
+- The initials are centered on the canvas and as large as fits.
 - Images are saved as RGB PNGs without transparency.
 
-The script uses Pillow's font lookup, which searches system directories on
-Linux, Windows and macOS, as well as user directories and XDG settings on Linux.
-It tries DejaVu Sans Bold, Liberation Sans Bold, Noto Sans Bold, Segoe UI Bold,
-Arial Bold and Calibri Bold in that order, followed by Arial Bold for macOS.
-If none is found, it uses Pillow's built-in font, whose
-[scaling requires Pillow 10.1+](https://pillow.readthedocs.io/en/stable/reference/ImageFont.html#PIL.ImageFont.load_default).
-The built-in font has a limited character set; for Polish letters, install one
-of the listed system fonts. The selected font may not support every character
-accepted by `--user`.
+The font is [DejaVu Sans Bold](https://dejavu-fonts.github.io/) 2.37, built
+into the program. It covers Polish and other Latin, Greek and Cyrillic letters;
+characters it lacks (for example Chinese) are drawn as an empty box. Its
+license is in [`fonts/LICENSE-DejaVu`](fonts/LICENSE-DejaVu), in the release
+archives and behind `--font-license`.
 
-Letter shapes depend on the available font and Pillow version. Images generated
-on different computers may look different even with the same initials.
-
-## Errors and tests
+## Errors
 
 Exit code `0` means success; `2` means invalid arguments or no letters/digits in
-`--user`; `1` means image creation or writing failed. Check the error message,
-directory path and write permissions.
+`--user`; `1` means the directory or file could not be written. Check the error
+message, directory path and write permissions.
 
-Tests use `unittest` and require no libraries beyond Pillow:
+## Development
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
+cargo test
+cargo build --release   # target/release/avatary-canon
 ```
 
-They cover initials normalization, contrast, text centering and fitting,
-missing system fonts, and CLI behavior, including overwrites and write errors.
+Tests cover initials normalization, colors and contrast, text centering and
+fitting, the PNG file and CLI behavior, including overwrites and write errors.
+
+Releases: pushing a `vX.Y.Z` tag that matches `Cargo.toml` makes GitHub Actions
+test and build the Linux and Windows binaries and create a **draft** release
+with the archives and `SHA256SUMS`; nothing is public until it is published.
 
 ---
 
