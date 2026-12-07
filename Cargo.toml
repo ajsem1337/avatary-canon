@@ -1,0 +1,20 @@
+[package]
+name = "avatary-canon"
+version = "1.0.0"
+edition = "2024"
+description = "PNG avatars with one or two initials"
+repository = "https://github.com/ajsem1337/avatary-canon"
+publish = false
+
+[dependencies]
+# Glyph outlines and antialiased rasterizing of the embedded font.
+ab_glyph = "0.2.32"
+# zlib compression for the PNG image data.
+miniz_oxide = "0.9.1"
+# NFC, so that equivalent spellings give the same initials.
+unicode-normalization = "0.1.26"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
