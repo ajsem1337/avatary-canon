@@ -4,6 +4,7 @@ version = "1.0.0"
 edition = "2024"
 description = "PNG avatars with one or two initials"
 repository = "https://github.com/ajsem1337/avatary-canon"
+license = "MIT"
 publish = false
 
 [dependencies]
