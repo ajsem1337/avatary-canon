@@ -80,6 +80,8 @@ into the program. It covers Polish and other Latin, Greek and Cyrillic letters;
 characters it lacks (for example Chinese) are drawn as an empty box. Its
 license is in [`fonts/LICENSE-DejaVu`](fonts/LICENSE-DejaVu), in the release
 archives and behind `--font-license`.
+The font keeps its own license; the rest of the project is MIT-licensed
+([`LICENSE`](LICENSE)).
 
 ## Errors
 
